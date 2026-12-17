@@ -7,7 +7,55 @@
 //   recurso = "hash"       -> gera o hash da senha de um cliente para o CLIENTS_JSON
 
 const { sendJson, readBody, sleep } = require('../lib/http');
-const { checkAdmin, hashPassword } = require('../lib/auth');
+const { checkAdmin, hashPassword, verifyPassword, parseClients } = require('../lib/auth');
+
+// Confere a configuração sem mostrar nenhum valor secreto.
+function diagnostico(senhaTeste) {
+  const r = {};
+  const secret = process.env.SESSION_SECRET || '';
+  r.SESSION_SECRET = !secret ? 'FALTANDO' : secret.length < 32 ? `CURTO DEMAIS (${secret.length} caracteres, mínimo 32)` : `ok (${secret.length} caracteres)`;
+  r.EKYTE_API_KEY = process.env.EKYTE_API_KEY ? 'ok (preenchida)' : 'FALTANDO';
+  r.ADMIN_PASSWORD = 'ok';
+
+  const raw = process.env.CLIENTS_JSON;
+  if (!raw) {
+    r.CLIENTS_JSON = 'FALTANDO';
+    return r;
+  }
+  let clientes;
+  try {
+    clientes = parseClients(raw);
+  } catch (e) {
+    const pos = Number((String(e.message).match(/position (\d+)/) || [])[1]);
+    const trecho = Number.isFinite(pos)
+      ? raw.slice(Math.max(0, pos - 40), pos + 40).replace(/[0-9a-f$]{12,}/gi, '…')
+      : null;
+    r.CLIENTS_JSON = 'JSON INVÁLIDO: o texto foi alterado ao colar. Cole de novo o modelo completo.';
+    r.detalhe = e.message;
+    if (trecho) r.trechoComProblema = trecho;
+    r.tamanho = `${raw.length} caracteres`;
+    return r;
+  }
+  r.CLIENTS_JSON = `ok (${Object.keys(clientes).length} cliente(s))`;
+  r.clientes = {};
+  for (const [slug, c] of Object.entries(clientes)) {
+    const partes = String(c.senha || '').split('$');
+    const senhaOk = partes.length === 3 && partes[0] === 'scrypt' && /^[0-9a-f]{32}$/.test(partes[1]) && /^[0-9a-f]{64}$/.test(partes[2]);
+    r.clientes[slug] = {
+      nome: c.nome || '(sem nome)',
+      senha: senhaOk ? 'hash ok' : 'HASH INVÁLIDO: confira se colou o texto completo, sem aspas a mais',
+      workspaceIds: Array.isArray(c.workspaceIds) && c.workspaceIds.length ? c.workspaceIds : 'FALTANDO',
+      frentes: c.frentes || '(não definidas)',
+    };
+  }
+  if (senhaTeste) {
+    const dono = Object.entries(clientes).find(([, c]) => verifyPassword(senhaTeste, c.senha));
+    r.testeDaSenha = dono
+      ? `A senha digitada no bloco 3 entra como "${dono[1].nome || dono[0]}".`
+      : 'A senha digitada no bloco 3 NÃO confere com nenhum cliente.';
+  }
+  return r;
+}
 const { ekyteGet, getAll, resolveArray } = require('../lib/ekyte');
 const { colunaDe } = require('../lib/mapear');
 
@@ -67,6 +115,8 @@ module.exports = async (req, res) => {
         if (!s || String(s).length < 10) return sendJson(res, 400, { erro: 'Use uma senha de cliente com pelo menos 10 caracteres.' });
         return sendJson(res, 200, { resultado: hashPassword(s) });
       }
+      case 'diagnostico':
+        return sendJson(res, 200, { resultado: diagnostico(body.senhaCliente) });
       default:
         return sendJson(res, 400, { erro: 'Recurso desconhecido.' });
     }
