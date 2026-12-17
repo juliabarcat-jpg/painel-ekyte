@@ -10,23 +10,44 @@
 // Dica: use a página /setup ("Etapas em uso") para ver os nomes exatos das
 // etapas dos seus fluxos e preencher `etapas` abaixo.
 // Os nomes são comparados sem acento e sem diferenciar maiúsculas.
+//
+// Regra combinada: "Em aprovação" é só o que está esperando o CLIENTE.
+// Aprovações e validações internas contam como "Em andamento".
 
 module.exports = {
   colunas: ['A iniciar', 'Em andamento', 'Em aprovação', 'Bloqueado', 'Concluído'],
 
-  // Mapeamento exato (preencha com as etapas reais de vocês):
+  // Etapas reais dos fluxos (levantadas na /setup em 17/12/2026):
   etapas: {
-    // 'briefing': 'A iniciar',
-    // 'producao': 'Em andamento',
-    // 'aprovacao cliente': 'Em aprovação',
-    // 'aguardando cliente': 'Bloqueado',
+    // A iniciar
+    'Briefing': 'A iniciar',
+
+    // Em andamento
+    'Planejamento GT': 'Em andamento',
+    '[Edição] desenvolvimento': 'Em andamento',
+    '[Design] criação': 'Em andamento',
+    '[Copy] criação': 'Em andamento',
+    'Construção': 'Em andamento',
+    'Refação': 'Em andamento',
+    'Configuração - GT': 'Em andamento',
+    'Configuração - TECH': 'Em andamento',
+    'Análise': 'Em andamento',
+    'Acompanhamento': 'Em andamento',
+    'Publicação': 'Em andamento',
+    '[Campanha] veiculação': 'Em andamento',
+    'Aprovação - interna': 'Em andamento',
+    'Validação - head': 'Em andamento',
+    'Validação - account': 'Em andamento',
+
+    // Em aprovação (esperando o cliente)
+    'Aprovação - cliente': 'Em aprovação',
   },
 
-  // Regras por palavra, usadas quando a etapa não está em `etapas`:
+  // Regras por palavra, para etapas novas que ainda não estão na lista acima:
   palavrasChave: [
-    { contem: ['aprova', 'revisa', 'valida'], coluna: 'Em aprovação' },
+    { contem: ['aprovacao - cliente', 'aprovacao cliente', 'aprovacao do cliente', 'validacao - cliente', 'validacao cliente'], coluna: 'Em aprovação' },
     { contem: ['bloque', 'impedi', 'aguardando cliente', 'pendente cliente'], coluna: 'Bloqueado' },
-    { contem: ['backlog', 'a fazer', 'to do', 'fila', 'planej', 'briefing', 'triagem', 'nao iniciad'], coluna: 'A iniciar' },
+    { contem: ['backlog', 'a fazer', 'to do', 'briefing', 'triagem', 'nao iniciad'], coluna: 'A iniciar' },
   ],
 
   padrao: 'Em andamento',
