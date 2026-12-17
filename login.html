@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gestão de Demandas · Acesso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="login">
+    <form class="login-box" id="form">
+      <div class="eyebrow">Gestão de demandas</div>
+      <h1>Acompanhe suas demandas</h1>
+      <p>Área restrita. Digite a senha que você recebeu da equipe para ver o andamento em tempo real.</p>
+      <input class="campo" type="password" id="senha" placeholder="Senha" autocomplete="current-password" required autofocus>
+      <button class="btn primario" type="submit" id="entrar">Entrar</button>
+      <div class="msg-erro" id="erro" role="alert"></div>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById('form');
+    const erro = document.getElementById('erro');
+    const botao = document.getElementById('entrar');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      erro.textContent = '';
+      botao.disabled = true;
+      botao.textContent = 'Entrando…';
+      try {
+        const r = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ senha: document.getElementById('senha').value }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { location.href = '/'; return; }
+        erro.textContent = j.erro || 'Não foi possível entrar.';
+      } catch {
+        erro.textContent = 'Sem conexão. Tente novamente.';
+      }
+      botao.disabled = false;
+      botao.textContent = 'Entrar';
+    });
+  </script>
+</body>
+</html>

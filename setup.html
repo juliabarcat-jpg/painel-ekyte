@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Configuração do Painel</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="setup">
+    <div class="eyebrow">Uso interno da equipe</div>
+    <h1 style="font-family:var(--display);margin:6px 0 4px">Configuração do painel</h1>
+    <p style="color:var(--ink-2);margin:0 0 24px">Consultas para descobrir IDs de workspace, nomes de etapas e gerar senhas dos clientes. Nada aqui é visível para clientes.</p>
+
+    <div class="linha">
+      <input class="campo" type="password" id="admin" placeholder="Senha de administrador (ADMIN_PASSWORD)" autocomplete="off">
+    </div>
+
+    <h3>1. Workspaces e fluxos</h3>
+    <div class="linha">
+      <button class="btn" data-recurso="workspaces" type="button">Listar workspaces</button>
+      <button class="btn" data-recurso="fluxos" type="button">Listar tipos de tarefa e etapas</button>
+    </div>
+
+    <h3>2. Conferir um workspace</h3>
+    <div class="linha">
+      <input class="campo" id="ws" placeholder="ID do workspace (ex.: 1234)" inputmode="numeric">
+      <button class="btn" data-recurso="etapas" type="button">Etapas em uso e coluna no painel</button>
+      <button class="btn" data-recurso="amostra" type="button">Campos de uma tarefa</button>
+    </div>
+
+    <h3>3. Gerar senha de cliente</h3>
+    <div class="linha">
+      <input class="campo" id="senhaCliente" placeholder="Senha do cliente (mín. 10 caracteres)" autocomplete="off">
+      <button class="btn" data-recurso="hash" type="button">Gerar hash para o CLIENTS_JSON</button>
+    </div>
+
+    <h3>Resultado</h3>
+    <pre id="saida">—</pre>
+  </main>
+  <script>
+    document.querySelectorAll('[data-recurso]').forEach((b) => b.addEventListener('click', async () => {
+      const saida = document.getElementById('saida');
+      saida.textContent = 'Consultando…';
+      try {
+        const r = await fetch('/api/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            senhaAdmin: document.getElementById('admin').value,
+            recurso: b.dataset.recurso,
+            workspaceId: document.getElementById('ws').value.trim(),
+            senhaCliente: document.getElementById('senhaCliente').value,
+          }),
+        });
+        const j = await r.json().catch(() => ({}));
+        saida.textContent = r.ok ? JSON.stringify(j.resultado, null, 2) : (j.erro || `Erro ${r.status}`);
+      } catch {
+        saida.textContent = 'Sem conexão.';
+      }
+    }));
+  </script>
+</body>
+</html>

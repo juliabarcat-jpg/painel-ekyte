@@ -1,0 +1,14 @@
+{
+  "name": "painel-demandas-ekyte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel de demandas para clientes, alimentado direto pela API do eKyte.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "demo": "MOCK=1 node scripts/dev-server.js",
+    "hash": "node scripts/hash-password.js"
+  }
+}

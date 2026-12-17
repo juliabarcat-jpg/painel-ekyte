@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gestão de Demandas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="marca" id="marca">Gestão de demandas</div>
+      <div class="status"><span class="dot" id="dot"></span><span id="status">Carregando…</span></div>
+      <div class="acoes">
+        <button class="btn" id="atualizar" type="button">Atualizar</button>
+        <button class="btn" id="copiar" type="button">Copiar resumo</button>
+        <button class="btn" id="sair" type="button">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1>O que está sendo feito, <em>agora.</em></h1>
+      <p id="intro">Acompanhamento diário das demandas: o que está em execução, o que é prioridade e o que precisa ser destravado.</p>
+    </section>
+
+    <div id="avisos"></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="k-ativas">–</div><div class="l">Demandas ativas</div></div>
+      <div class="kpi"><div class="n" id="k-exec">–</div><div class="l">Em execução agora</div></div>
+      <div class="kpi" id="kpi-atr"><div class="n" id="k-atr">–</div><div class="l">Atrasadas</div></div>
+      <div class="kpi"><div class="n" id="k-conc">–</div><div class="l">Concluídas no mês</div></div>
+    </div>
+
+    <nav class="meses" id="meses" aria-label="Mês"></nav>
+
+    <section class="secao">
+      <div class="secao-cab"><h2 id="saude-titulo">Saúde por frente</h2><span>Farol calculado por atraso e urgência.</span></div>
+      <div class="grade" id="saude"></div>
+    </section>
+
+    <section class="secao">
+      <div class="secao-cab"><h2>Resumo por semana</h2><span>Demandas abertas e concluídas em cada semana do mês.</span></div>
+      <div class="semanas" id="semanas"></div>
+    </section>
+
+    <section class="secao">
+      <div class="secao-cab"><h2>Atrasos e pontos de atenção</h2><span id="atr-sub"></span></div>
+      <div class="atrasos" id="atrasos"></div>
+    </section>
+
+    <section class="secao">
+      <div class="secao-cab"><h2>Quadro por status</h2><span id="urg-sub"></span></div>
+      <div class="filtros" id="filtros">
+        <input type="search" id="f-busca" placeholder="Buscar demanda…" aria-label="Buscar">
+        <select id="f-frente" aria-label="Frente"></select>
+        <select id="f-prioridade" aria-label="Prioridade"></select>
+        <select id="f-responsavel" aria-label="Responsável"></select>
+        <select id="f-projeto" aria-label="Projeto"></select>
+        <select id="f-canal" aria-label="Canal"></select>
+        <label class="check"><input type="checkbox" id="f-atrasadas"> Somente atrasadas</label>
+        <button class="btn" id="limpar" type="button">Limpar filtros</button>
+        <span class="contagem" id="contagem"></span>
+      </div>
+      <div class="kanban" id="kanban" style="margin-top:12px"></div>
+    </section>
+
+    <footer class="pe" id="rodape"></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
