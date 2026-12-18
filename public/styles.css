@@ -80,10 +80,9 @@ a.kpi { text-decoration: none; color: inherit; }
 
 /* Aguardando aprovação do cliente */
 .aguardando { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: var(--radius); }
-.agu { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.agu { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 12px 16px; border-top: 1px solid var(--line); }
 .agu:first-child { border-top: 0; }
 .agu .meta { color: var(--ink-2); font-size: 13px; }
-.agu .espera { color: var(--warn); font-weight: 700; font-variant-numeric: tabular-nums; align-self: center; text-align: right; white-space: nowrap; }
 .tag.vencida { background: var(--warn); color: #fff; margin-left: 6px; vertical-align: 1px; }
 .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .kpi .n { font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }

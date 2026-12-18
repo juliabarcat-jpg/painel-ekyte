@@ -163,16 +163,15 @@
   }
 
   // Tarefas abertas na coluna "Em aprovação" (etapa de aprovação do cliente),
-  // da que espera há mais tempo para a mais recente.
+  // ordenadas pela data limite da devolutiva (a mais urgente primeiro; sem data, no fim).
   function aguardandoCliente(todas) {
+    const limite = (t) => (t.prazoEtapa ? new Date(t.prazoEtapa).getTime() : 8.64e15);
     return todas
       .filter((t) => t.situacaoNum === 10 && t.coluna === 'Em aprovação')
-      .sort((a, b) => new Date(a.inicioEtapa || a.criadaEm) - new Date(b.inicioEtapa || b.criadaEm));
+      .sort((a, b) => limite(a) - limite(b));
   }
 
   const devolutivaVencida = (t) => !!t.prazoEtapa && new Date(t.prazoEtapa).getTime() < Date.now();
-  const diasAguardando = (t) => (t.inicioEtapa ? diasDesde(t.inicioEtapa) : null);
-  const textoEspera = (n) => (n === null ? '' : n === 0 ? 'desde hoje' : n === 1 ? 'há 1 dia' : `há ${n} dias`);
 
   function renderAguardando(agu, aoVivo) {
     $('secao-aguardando').hidden = !aoVivo;
@@ -189,7 +188,6 @@
       ].filter(Boolean).map(esc).join(' · ');
       return `<div class="agu">
         <div><b>${esc(t.titulo)}</b>${devolutivaVencida(t) ? '<span class="tag vencida">Devolutiva vencida</span>' : ''}</div>
-        <div class="espera">${esc(textoEspera(diasAguardando(t)))}</div>
         <div class="meta">${meta}</div>
       </div>`;
     }).join('');
@@ -273,35 +271,6 @@
     }).join('');
   }
 
-  function resumoTexto() {
-    const todas = tarefas();
-    const ab = abertas(todas);
-    const atr = ab.filter((t) => t.atrasada);
-    const agu = estado.dados.aoVivo ? aguardandoCliente(todas) : [];
-    const linhas = [
-      `${estado.me.cliente} · Demandas · ${nomeMes(estado.mes)}`,
-      `Ativas: ${ab.length} | Em execução: ${ab.filter((t) => t.coluna === 'Em andamento').length} | Atrasadas: ${atr.length} | Concluídas no mês: ${concluidasNoMes(todas).length}` +
-        (estado.dados.aoVivo ? ` | Aguardando aprovação: ${agu.length}` : ''),
-      '',
-    ];
-    if (agu.length) {
-      linhas.push(`Aguardando sua aprovação (${agu.length}):`);
-      for (const t of agu) {
-        const partes = [t.titulo, estado.me.variasFrentes ? t.frente : t.projeto, textoEspera(diasAguardando(t))].filter(Boolean);
-        linhas.push(`• ${partes.join(' — ')}${devolutivaVencida(t) ? ' [DEVOLUTIVA VENCIDA]' : ''}`);
-      }
-      linhas.push('');
-    }
-    for (const c of estado.dados.colunas.filter((c) => c !== 'Concluído' && !(agu.length && c === 'Em aprovação'))) {
-      const l = ab.filter((t) => t.coluna === c);
-      if (!l.length) continue;
-      linhas.push(`${c} (${l.length}):`);
-      for (const t of l) linhas.push(`• ${t.titulo}${t.responsavel ? ` — ${t.responsavel}` : ''}${t.atrasada ? ' [ATRASADA]' : ''}`);
-      linhas.push('');
-    }
-    return linhas.join('\n').trim();
-  }
-
   // ---------- eventos ----------
   function ligarEventos() {
     $('meses').addEventListener('click', (e) => {
@@ -315,14 +284,6 @@
     $('sair').addEventListener('click', async () => {
       await fetch('/api/logout', { method: 'POST' }).catch(() => {});
       location.href = '/login';
-    });
-    $('copiar').addEventListener('click', async () => {
-      if (!estado.dados) return;
-      try {
-        await navigator.clipboard.writeText(resumoTexto());
-        $('copiar').textContent = 'Copiado!';
-      } catch { $('copiar').textContent = 'Não foi possível copiar'; }
-      setTimeout(() => ($('copiar').textContent = 'Copiar resumo'), 1800);
     });
     const mapa = { 'f-frente': 'frente', 'f-prioridade': 'prioridade', 'f-responsavel': 'responsavel', 'f-projeto': 'projeto', 'f-canal': 'canal' };
     for (const [id, chave] of Object.entries(mapa)) {
