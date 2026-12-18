@@ -94,10 +94,14 @@
     $('k-atr').textContent = atr.length;
     $('kpi-atr').classList.toggle('alerta', atr.length > 0);
     $('k-conc').textContent = conc.length;
+    const agu = aguardandoCliente(todas);
+    $('k-agu').textContent = d.aoVivo ? agu.length : '–';
+    $('kpi-agu').classList.toggle('ativo', d.aoVivo && agu.length > 0);
 
     renderMeses();
     renderSaude(todas);
     renderSemanas(todas);
+    renderAguardando(agu, d.aoVivo);
     renderAtrasos(atr);
     renderOpcoesFiltro(todas);
     renderKanban();
@@ -155,6 +159,39 @@
           <div><b>${s.abertas}</b><small>Abertas</small></div>
           <div><b>${s.concluidas}</b><small>Concluídas</small></div>
         </div></div>`;
+    }).join('');
+  }
+
+  // Tarefas abertas na coluna "Em aprovação" (etapa de aprovação do cliente),
+  // da que espera há mais tempo para a mais recente.
+  function aguardandoCliente(todas) {
+    return todas
+      .filter((t) => t.situacaoNum === 10 && t.coluna === 'Em aprovação')
+      .sort((a, b) => new Date(a.inicioEtapa || a.criadaEm) - new Date(b.inicioEtapa || b.criadaEm));
+  }
+
+  const devolutivaVencida = (t) => !!t.prazoEtapa && new Date(t.prazoEtapa).getTime() < Date.now();
+  const diasAguardando = (t) => (t.inicioEtapa ? diasDesde(t.inicioEtapa) : null);
+  const textoEspera = (n) => (n === null ? '' : n === 0 ? 'desde hoje' : n === 1 ? 'há 1 dia' : `há ${n} dias`);
+
+  function renderAguardando(agu, aoVivo) {
+    $('secao-aguardando').hidden = !aoVivo;
+    if (!aoVivo) return;
+    $('agu-sub').textContent = agu.length
+      ? `${agu.length} demanda(s) dependem da sua devolutiva para seguir.`
+      : 'Demandas que dependem da sua devolutiva para seguir.';
+    if (!agu.length) { $('aguardando').innerHTML = '<div class="vazio">Nada aguardando sua aprovação no momento.</div>'; return; }
+    $('aguardando').innerHTML = agu.map((t) => {
+      const meta = [
+        estado.me && estado.me.variasFrentes ? t.frente : t.projeto,
+        t.tipo,
+        t.prazoEtapa ? `devolutiva até ${fmtCurta.format(new Date(t.prazoEtapa))}` : '',
+      ].filter(Boolean).map(esc).join(' · ');
+      return `<div class="agu">
+        <div><b>${esc(t.titulo)}</b>${devolutivaVencida(t) ? '<span class="tag vencida">Devolutiva vencida</span>' : ''}</div>
+        <div class="espera">${esc(textoEspera(diasAguardando(t)))}</div>
+        <div class="meta">${meta}</div>
+      </div>`;
     }).join('');
   }
 
@@ -240,12 +277,22 @@
     const todas = tarefas();
     const ab = abertas(todas);
     const atr = ab.filter((t) => t.atrasada);
+    const agu = estado.dados.aoVivo ? aguardandoCliente(todas) : [];
     const linhas = [
       `${estado.me.cliente} · Demandas · ${nomeMes(estado.mes)}`,
-      `Ativas: ${ab.length} | Em execução: ${ab.filter((t) => t.coluna === 'Em andamento').length} | Atrasadas: ${atr.length} | Concluídas no mês: ${concluidasNoMes(todas).length}`,
+      `Ativas: ${ab.length} | Em execução: ${ab.filter((t) => t.coluna === 'Em andamento').length} | Atrasadas: ${atr.length} | Concluídas no mês: ${concluidasNoMes(todas).length}` +
+        (estado.dados.aoVivo ? ` | Aguardando aprovação: ${agu.length}` : ''),
       '',
     ];
-    for (const c of estado.dados.colunas.filter((c) => c !== 'Concluído')) {
+    if (agu.length) {
+      linhas.push(`Aguardando sua aprovação (${agu.length}):`);
+      for (const t of agu) {
+        const partes = [t.titulo, estado.me.variasFrentes ? t.frente : t.projeto, textoEspera(diasAguardando(t))].filter(Boolean);
+        linhas.push(`• ${partes.join(' — ')}${devolutivaVencida(t) ? ' [DEVOLUTIVA VENCIDA]' : ''}`);
+      }
+      linhas.push('');
+    }
+    for (const c of estado.dados.colunas.filter((c) => c !== 'Concluído' && !(agu.length && c === 'Em aprovação'))) {
       const l = ab.filter((t) => t.coluna === c);
       if (!l.length) continue;
       linhas.push(`${c} (${l.length}):`);
