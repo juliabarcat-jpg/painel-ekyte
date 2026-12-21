@@ -63,6 +63,7 @@ Trate a chave como senha: ela dá acesso aos dados de **todos** os clientes da e
 | `BRAND_NAME` / `BRAND_TAGLINE` | ex.: `V4 Colli&Co` / `Apenas resultado importa.` |
 | `SHOW_EKYTE_LINK` | `1` mostra o link "eKyte" nos cards; `0` esconde (use 0 se o cliente não tem acesso ao eKyte) |
 | `SHOW_DESCRIPTION` | `0` (padrão). Só ligue se as descrições das tarefas forem escritas para o cliente ler |
+| `TAGS_OCULTAS` | tags de tarefas internas, que nunca aparecem no painel. Padrão: `INTERNA`. Várias separadas por vírgula |
 
 4. Faça **Redeploy** (variáveis só valem no deploy seguinte).
 
@@ -123,6 +124,15 @@ Para tirar o acesso de um cliente, apague-o do `CLIENTS_JSON` e faça redeploy: 
 - **Códigos de situação**: o código usa `status=10/20/30` (ativas, pausadas, concluídas), como na documentação principal da API. Se a consulta vier vazia, confira em `/setup → Campos de uma tarefa`.
 - **Paginação**: o código busca todas as páginas e para sozinho quando não vêm registros novos (até 40 páginas por consulta).
 - **Volume**: cada carregamento faz 3 consultas por workspace. Há um cache de 60 segundos (`CACHE_SECONDS`) para não sobrecarregar o eKyte.
+
+## Tarefas internas
+
+Tarefas com a tag **INTERNA** no eKyte não aparecem no painel: o servidor descarta essas tarefas antes de enviar qualquer dado ao navegador, então elas também ficam fora dos indicadores, atrasos e kanban.
+
+- A comparação ignora maiúsculas e acentos, mas é exata: `Interna` esconde, `internacional` não.
+- Para usar outras tags, cadastre `TAGS_OCULTAS` na Vercel (ex.: `INTERNA, uso interno`) e faça Redeploy.
+- Para conferir, use `/setup → Tags em uso`: mostra as tags das tarefas abertas de um workspace e quantas ficam ocultas.
+- Uma tarefa interna **sem** a tag aparece para o cliente. Combine a regra com o time.
 
 ## Segurança
 

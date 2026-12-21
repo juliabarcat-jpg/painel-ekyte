@@ -4,9 +4,11 @@
 //   recurso = "fluxos"     -> lista tipos de tarefa e etapas dos fluxos
 //   recurso = "etapas"     -> etapas em uso nas tarefas ativas de um workspace, e a coluna atual de cada uma
 //   recurso = "amostra"    -> nomes dos campos que a API devolve numa tarefa (para conferir o mapeamento)
+//   recurso = "tags"       -> tags usadas nas tarefas abertas de um workspace e quais ficam ocultas no painel
 //   recurso = "hash"       -> gera o hash da senha de um cliente para o CLIENTS_JSON
 
 const { sendJson, readBody, sleep } = require('../lib/http');
+const { tagsOcultas, tagsDaTarefa, ehInterna } = require('../lib/tags');
 const { checkAdmin, hashPassword, verifyPassword, parseClients } = require('../lib/auth');
 
 // Confere a configuração sem mostrar nenhum valor secreto.
@@ -57,7 +59,7 @@ function diagnostico(senhaTeste) {
   return r;
 }
 const { ekyteGet, getAll, resolveArray } = require('../lib/ekyte');
-const { colunaDe } = require('../lib/mapear');
+const { colunaDe, semAcento } = require('../lib/mapear');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return sendJson(res, 405, { erro: 'Método não permitido.' });
@@ -109,6 +111,36 @@ module.exports = async (req, res) => {
           campos[k] = v === null ? null : typeof v === 'object' ? '[objeto/lista]' : String(v).slice(0, 60);
         }
         return sendJson(res, 200, { resultado: campos });
+      }
+      case 'tags': {
+        if (!ws) return sendJson(res, 400, { erro: 'Informe o ID do workspace.' });
+        const ocultas = tagsOcultas();
+        const tarefas = (await Promise.all([
+          getAll('/v1.1/tasks', { workspaceId: ws, status: 10 }),
+          getAll('/v1.1/tasks', { workspaceId: ws, status: 20 }),
+        ])).flat();
+        const contagem = {};
+        const exemplosComVariasTags = [];
+        let ocultadas = 0;
+        for (const t of tarefas) {
+          const tags = tagsDaTarefa(t);
+          for (const tag of tags) contagem[tag] = (contagem[tag] || 0) + 1;
+          if (ehInterna(t, ocultas)) ocultadas++;
+          if (tags.length > 1 && exemplosComVariasTags.length < 3) {
+            exemplosComVariasTags.push({ comoVemDoEkyte: t.tags, comoOPainelLe: tags });
+          }
+        }
+        return sendJson(res, 200, {
+          resultado: {
+            tagsOcultasConfiguradas: [...ocultas],
+            tarefasAbertas: tarefas.length,
+            tarefasQueFicamOcultas: ocultadas,
+            tags: Object.entries(contagem)
+              .sort((a, b) => b[1] - a[1])
+              .map(([tag, qtd]) => ({ tag, tarefas: qtd, ocultaNoPainel: ocultas.has(semAcento(tag)) })),
+            exemplosComVariasTags: exemplosComVariasTags.length ? exemplosComVariasTags : 'Nenhuma tarefa aberta com mais de uma tag.',
+          },
+        });
       }
       case 'hash': {
         const s = body.senhaCliente;

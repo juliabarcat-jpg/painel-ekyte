@@ -6,6 +6,7 @@ const { sendJson, getQuery } = require('../lib/http');
 const { getSessionClient } = require('../lib/auth');
 const { getAll, cached, isMock } = require('../lib/ekyte');
 const { mapearTarefa } = require('../lib/mapear');
+const { tagsOcultas, ehInterna } = require('../lib/tags');
 const colunasCfg = require('../config/colunas');
 
 const TZ = 'America/Sao_Paulo';
@@ -61,9 +62,12 @@ module.exports = async (req, res) => {
       const brutas = (await Promise.all(workspaceIds.map((w) => buscarWorkspace(w, mes, aoVivo)))).flat();
       const vistos = new Set();
       const lista = [];
+      const ocultas = tagsOcultas();
       for (const t of brutas) {
         // Garantia extra: descarta qualquer tarefa que não seja dos workspaces do cliente
         if (t.workspaceId !== undefined && t.workspaceId !== null && !workspaceIds.includes(String(t.workspaceId))) continue;
+        // Tarefas internas (tag em TAGS_OCULTAS) nunca saem do servidor
+        if (ehInterna(t, ocultas)) continue;
         const m = mapearTarefa(t, cliente, opcoes);
         if (m.situacaoNum === 40 || vistos.has(m.id)) continue;
         vistos.add(m.id);
