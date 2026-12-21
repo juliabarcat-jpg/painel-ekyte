@@ -111,7 +111,7 @@ Para tirar o acesso de um cliente, apague-o do `CLIENTS_JSON` e faça redeploy: 
 |---|---|
 | Coluna do kanban | situação (concluída → Concluído; pausada → Bloqueado) + etapa atual, via `config/colunas.js` |
 | Prioridade | `priority` (400 Urgente, 300 Alta, 200 Média, 100 Baixa) |
-| Atrasada | prazo atual vencido e tarefa ainda aberta |
+| Atrasada | prazo atual vencido e tarefa **ativa** (pausadas não contam) |
 | Frente | workspace (ou o nome definido em `frentes`) |
 | Projeto / Tipo / Canal | `project`, `ctcTaskType`, `channel` |
 | Responsável | `executor` |
