@@ -220,7 +220,7 @@
   }
 
   function renderOpcoesFiltro(todas) {
-    opcoes('f-frente', 'Todas as frentes', todas.map((t) => t.frente), filtros.frente);
+    opcoes('f-frente', 'Todas as marcas', todas.map((t) => t.frente), filtros.frente);
     const prio = ['Urgente', 'Alta', 'Média', 'Baixa', 'Não priorizada'].filter((p) => todas.some((t) => t.prioridade === p));
     $('f-prioridade').innerHTML = '<option value="">Todas as prioridades</option>' +
       prio.map((p) => `<option ${p === filtros.prioridade ? 'selected' : ''}>${p}</option>`).join('');
