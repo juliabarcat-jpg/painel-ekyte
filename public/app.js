@@ -116,7 +116,7 @@
   }
 
   function renderSaude(todas) {
-    $('saude-titulo').textContent = estado.me && estado.me.variasFrentes ? 'Saúde por frente' : 'Saúde por projeto';
+    $('saude-titulo').textContent = estado.me && estado.me.variasFrentes ? 'Demanda por marca' : 'Demanda por projeto';
     const grupos = {};
     for (const t of todas) (grupos[frenteDe(t)] ||= []).push(t);
     const nomes = Object.keys(grupos).sort((a, b) => a.localeCompare(b, 'pt-BR'));
