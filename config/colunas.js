@@ -32,6 +32,7 @@ module.exports = {
     'Configuração - GT': 'Em andamento',
     'Configuração - TECH': 'Em andamento',
     'Execução [ACC]': 'Em andamento',
+    '[Design] revisão': 'Em andamento',
     'Análise': 'Em andamento',
     'Acompanhamento': 'Em andamento',
     'Publicação': 'Em andamento',
@@ -42,6 +43,7 @@ module.exports = {
 
     // Em aprovação (esperando o cliente)
     'Aprovação - cliente': 'Em aprovação',
+    'Aprovação Cliente [ACC]': 'Em aprovação',
   },
 
   // Regras por palavra, para etapas novas que ainda não estão na lista acima:
