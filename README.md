@@ -86,13 +86,13 @@ Abra `https://SEU-PAINEL.vercel.app/setup`, digite o `ADMIN_PASSWORD` e use:
 {
   "grupo-dass": {
     "nome": "Grupo Dass",
-    "senha": "scrypt$....$....",
+    "senha": "scrypt:....:....",
     "workspaceIds": [1234, 5678],
     "frentes": { "1234": "New Balance", "5678": "Umbro" }
   },
   "outro-cliente": {
     "nome": "Outro Cliente",
-    "senha": "scrypt$....$....",
+    "senha": "scrypt:....:....",
     "workspaceIds": [9012]
   }
 }

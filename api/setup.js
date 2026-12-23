@@ -9,7 +9,7 @@
 
 const { sendJson, readBody, sleep } = require('../lib/http');
 const { tagsOcultas, tagsDaTarefa, ehInterna } = require('../lib/tags');
-const { checkAdmin, hashPassword, verifyPassword, parseClients } = require('../lib/auth');
+const { checkAdmin, hashPassword, verifyPassword, parseClients, lerHash, problemaDoHash } = require('../lib/auth');
 
 // Confere a configuração sem mostrar nenhum valor secreto.
 function diagnostico(senhaTeste) {
@@ -41,11 +41,9 @@ function diagnostico(senhaTeste) {
   r.CLIENTS_JSON = `ok (${Object.keys(clientes).length} cliente(s))`;
   r.clientes = {};
   for (const [slug, c] of Object.entries(clientes)) {
-    const partes = String(c.senha || '').split('$');
-    const senhaOk = partes.length === 3 && partes[0] === 'scrypt' && /^[0-9a-f]{32}$/.test(partes[1]) && /^[0-9a-f]{64}$/.test(partes[2]);
     r.clientes[slug] = {
       nome: c.nome || '(sem nome)',
-      senha: senhaOk ? 'hash ok' : 'HASH INVÁLIDO: confira se colou o texto completo, sem aspas a mais',
+      senha: lerHash(c.senha) ? 'hash ok' : `HASH INVÁLIDO: ${problemaDoHash(c.senha)}`,
       workspaceIds: Array.isArray(c.workspaceIds) && c.workspaceIds.length ? c.workspaceIds : 'FALTANDO',
       frentes: c.frentes || '(não definidas)',
     };
