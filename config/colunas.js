@@ -31,6 +31,7 @@ module.exports = {
     'Refação': 'Em andamento',
     'Configuração - GT': 'Em andamento',
     'Configuração - TECH': 'Em andamento',
+    'Execução [ACC]': 'Em andamento',
     'Análise': 'Em andamento',
     'Acompanhamento': 'Em andamento',
     'Publicação': 'Em andamento',
